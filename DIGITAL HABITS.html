@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Tech Tracker: My Media Week</title>
+    <style>
+        /* --- CORE CSS STYLES: MODERN & DYNAMIC --- */
+        :root {
+            --primary-blue: #1abc9c; /* Teal/Turquoise */
+            --secondary-green: #3498db; /* Bright Blue */
+            --text-dark: #2c3e50;
+            --text-light: #ecf0f1;
+            --success: #2ecc71;
+            --warning: #e74c3c; /* Red for warning */
+            --bg-light: #f4f6f9;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 25px;
+            background-color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            border-radius: 12px;
+        }
+        header {
+            text-align: center;
+            padding-bottom: 25px;
+            border-bottom: 4px solid var(--primary-blue);
+            margin-bottom: 25px;
+        }
+        h1 {
+            color: var(--primary-blue);
+            font-size: 2.5em;
+            margin-top: 0;
+        }
+        h2 {
+            color: var(--secondary-green);
+            margin-top: 5px;
+        }
+
+        /* --- LAYOUT --- */
+        .content-layout {
+            display: flex;
+            gap: 30px;
+        }
+        .article-panel {
+            flex: 1;
+            min-width: 40%;
+            max-height: 70vh;
+            overflow-y: scroll;
+            border: 2px solid var(--primary-blue);
+            border-radius: 8px;
+            padding: 15px;
+            background-color: #f7f9fb;
+            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.05);
+        }
+        .article-panel img {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 4px;
+        }
+        .activity-panel {
+            flex: 2;
+            min-width: 60%;
+        }
+
+        /* --- TAB STYLES: Dynamic --- */
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+        .tab-button {
+            padding: 12px 20px;
+            cursor: pointer;
+            border: none;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            font-weight: bold;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            border-radius: 8px 8px 0 0;
+            margin-right: 5px;
+            border-bottom: 3px solid transparent;
+        }
+        .tab-button:hover {
+            background-color: #e0e6ec;
+        }
+        .tab-button.active {
+            background-color: var(--primary-blue);
+            color: var(--text-light);
+            border-bottom: 3px solid var(--secondary-green);
+        }
+        .tab-content {
+            display: none;
+            padding: 15px 0;
+        }
+        .tab-content.active {
+            display: block;
+        }
+
+        /* --- INPUT & ITEM STYLES --- */
+        .quiz-item, .data-input-item {
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            background-color: #ffffff;
+            border-left: 5px solid var(--secondary-green);
+            transition: all 0.2s;
+        }
+        .quiz-item:hover, .data-input-item:hover {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+        .quiz-item label, .data-input-item label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            display: block;
+        }
+        .input-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        input[type="number"] {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            width: 120px;
+            text-align: center;
+            font-size: 1em;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: var(--success);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        button#generateChartButton {
+            background-color: var(--secondary-green);
+        }
+        button#generateChartButton:hover {
+            background-color: #2980b9;
+        }
+        button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        .feedback {
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+        .correct {
+            color: var(--success);
+            background-color: #e8f8f5;
+        }
+        .incorrect {
+            color: var(--warning);
+            background-color: #fceceb;
+        }
+
+        /* --- CHARTING STYLES: Enhanced for Animation and Feedback --- */
+        #chartContainer {
+            margin-top: 30px;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+            background-color: #fff;
+        }
+        .chart-bar-container {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .chart-label {
+            width: 150px;
+            font-weight: 600;
+            font-size: 0.9em;
+            text-align: right;
+            padding-right: 10px;
+        }
+        .chart-bar {
+            height: 25px;
+            background-color: var(--primary-blue);
+            border-radius: 4px;
+            /* Key for Animation: Initial width is 0, transition is 1 second */
+            width: 0%; 
+            transition: width 1s ease-out; 
+            margin-right: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            color: white;
+            font-weight: bold;
+            padding: 0 5px;
+            min-width: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            overflow: hidden; /* Hide content during initial 0 width state */
+        }
+        
+        /* --- Color-Coded Total Hours Feedback --- */
+        .total-hours-display {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 1.3em;
+            font-weight: 900;
+            padding: 10px;
+            border-radius: 6px;
+            transition: all 0.5s ease-in-out;
+        }
+        .total-hours-efficient {
+            color: var(--success);
+            background-color: #e8f8f5;
+        }
+        .total-hours-warning {
+            color: var(--warning);
+            background-color: #fceceb;
+            border: 2px solid var(--warning);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🎮 Dynamic Tech Tracker: Decode the Data! 🕵️‍♀️</h1>
+        <p>Your mission is to find the data points (Phase 1) and then analyze your **own** media consumption (Phase 2).</p>
+    </header>
+
+    <div class="content-layout">
+        <div class="article-panel">
+            <h3>📖 Source Article: Teenage Tech Habits</h3>
+            <p style="font-size:0.9em; color: #7f8c8d;">Scroll down to view the full text and data points.</p>
+            <img id="articleImage" src="image_76525e.jpg" alt="Article on Teenage Tech Habits">
+        </div>
+
+        <div class="activity-panel">
+            <div class="tabs">
+                <button class="tab-button active" onclick="openTab('data-detective')">1. Data Detective (Find the Stats)</button>
+                <button class="tab-button" onclick="openTab('data-analysis')">2. My Media Week Tracker (Self-Assessment)</button>
+            </div>
+
+            <div id="data-detective" class="tab-content active">
+                <h2>🔎 Phase 1: Close Reading Challenge</h2>
+                <p>Find the exact numbers in the article.</p>
+
+                <div class="quiz-item" id="q1">
+                    <label for="ans1">1. **Hours per day** spent using media (average).</label>
+                    <div class="input-group">
+                        <input type="number" id="ans1" data-answer="9" min="0">
+                        <button onclick="checkAnswer('q1')">Check</button>
+                        <span class="feedback" id="fb1"></span>
+                    </div>
+                </div>
+
+                <div class="quiz-item" id="q2">
+                    <label for="ans2">2. **Percentage** of US teens who **own a smartphone**.</label>
+                    <div class="input-group">
+                        <input type="number" id="ans2" data-answer="63" min="0">
+                        <button onclick="checkAnswer('q2')">Check</button>
+                        <span class="feedback" id="fb2"></span>
+                    </div>
+                </div>
+                
+                <div class="quiz-item" id="q3">
+                    <label for="ans3">3. **Number** of teenagers interviewed for the study.</label>
+                    <div class="input-group">
+                        <input type="number" id="ans3" data-answer="2600" min="0">
+                        <button onclick="checkAnswer('q3')">Check</button>
+                        <span class="feedback" id="fb3"></span>
+                    </div>
+                </div>
+
+                <div class="quiz-item" id="q4">
+                    <label for="ans4">4. **Percentage** of girls who **prefer social networking** over gaming.</label>
+                    <div class="input-group">
+                        <input type="number" id="ans4" data-answer="44" min="0">
+                        <button onclick="checkAnswer('q4')">Check</button>
+                        <span class="feedback" id="fb4"></span>
+                    </div>
+                </div>
+
+                <div class="quiz-item" id="q5">
+                    <label for="ans5">5. **Percentage** of teens who listen to **music while studying**.</label>
+                    <div class="input-group">
+                        <input type="number" id="ans5" data-answer="75" min="0">
+                        <button onclick="checkAnswer('q5')">Check</button>
+                        <span class="feedback" id="fb5"></span>
+                    </div>
+                </div>
+                
+                <div class="feedback" id="all-quiz-feedback"></div>
+            </div>
+
+            <div id="data-analysis" class="tab-content">
+                <h2>📈 Phase 2: My Media Week Tracker</h2>
+                <p>Estimate the **total number of hours** you spend on these activities **per week**.</p>
+                <div id="inputForm">
+                    <div class="data-input-item">
+                        <label for="socialHours">📱 Hours per week on **Social Media/Networking**:</label>
+                        <input type="number" id="socialHours" min="0" value="0">
+                    </div>
+                    <div class="data-input-item">
+                        <label for="tvHours">📺 Hours per week **Watching TV/Streaming**:</label>
+                        <input type="number" id="tvHours" min="0" value="0">
+                    </div>
+                    <div class="data-input-item">
+                        <label for="musicHours">🎧 Hours per week **Listening to Music/Apps**:</label>
+                        <input type="number" id="musicHours" min="0" value="0">
+                    </div>
+                    <div class="data-input-item">
+                        <label for="gamingHours">🕹️ Hours per week **Playing Video Games**:</label>
+                        <input type="number" id="gamingHours" min="0" value="0">
+                    </div>
+                    <div class="data-input-item">
+                        <label for="otherHours">🤳 Hours per week on **Other Smartphone Use** (non-study):</label>
+                        <input type="number" id="otherHours" min="0" value="0">
+                    </div>
+                    <button id="generateChartButton" onclick="generateChart()">Generate My Media Breakdown</button>
+                </div>
+
+                <div id="chartContainer">
+                    <h3 style="color:var(--secondary-green);">Your Weekly Media Consumption Chart</h3>
+                    <div id="barChartArea">
+                        </div>
+                    <div class="total-hours-display" id="totalHours"></div> 
+                    <p style="margin-top: 20px;">**Discussion Prompt:** The national average is **63 hours/week**. How does your chart compare to this survey finding?</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- JAVASCRIPT LOGIC ---
+    
+    // Phase 1 Answers
+    const quizAnswers = {
+        'q1': 9, 'q2': 63, 'q3': 2600, 'q4': 44, 'q5': 75
+    };
+    
+    const NATIONAL_AVERAGE_WEEKLY = 63; // 9 hours/day * 7 days
+    let correctQuizCount = 0;
+
+    // --- Tab Switching Function ---
+    function openTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        document.querySelectorAll('.tab-button').forEach(button => button.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        document.querySelector(`.tab-button[onclick="openTab('${tabId}')"]`).classList.add('active');
+    }
+
+    // --- Phase 1: Check Data Extraction Answers ---
+    function checkAnswer(quizId) {
+        const inputElement = document.getElementById(`ans${quizId.substring(1)}`);
+        const feedbackElement = document.getElementById(`fb${quizId.substring(1)}`);
+        const button = inputElement.nextElementSibling;
+        const userAnswer = parseInt(inputElement.value.trim());
+        const correctAnswer = quizAnswers[quizId];
+        
+        if (inputElement.disabled) return;
+
+        if (userAnswer === correctAnswer) {
+            feedbackElement.textContent = "⭐ Data Unlocked!"; // Gamified Feedback
+            feedbackElement.className = 'feedback correct';
+            inputElement.disabled = true;
+            button.disabled = true;
+            
+            if (inputElement.dataset.checked !== 'true') {
+                correctQuizCount++;
+                inputElement.dataset.checked = 'true';
+            }
+
+            if (correctQuizCount === Object.keys(quizAnswers).length) {
+                document.getElementById('all-quiz-feedback').innerHTML = "<h2 style='color:var(--success);'>Mission Complete!</h2><p>All data points found. **Proceed to the My Media Week Tracker tab.**</p>";
+                document.querySelector(`.tab-button[onclick="openTab('data-analysis')"]`).style.borderBottom = '3px solid var(--success)';
+            }
+
+        } else {
+            feedbackElement.textContent = "🛑 Re-Scan Required. Check the article again."; // Gamified Feedback
+            feedbackElement.className = 'feedback incorrect';
+        }
+    }
+
+    // --- Phase 2: Generate Interactive Chart with Animation and Color Coding ---
+    function generateChart() {
+        const categories = [
+            { id: 'socialHours', label: '📱 Social Media' },
+            { id: 'tvHours', label: '📺 TV/Streaming' },
+            { id: 'musicHours', label: '🎧 Music/Audio' },
+            { id: 'gamingHours', label: '🕹️ Video Games' },
+            { id: 'otherHours', label: '🤳 Other Phone Use' }
+        ];
+
+        let totalHours = 0;
+        const data = [];
+        
+        // 1. Collect Data and Calculate Total
+        categories.forEach(cat => {
+            const value = parseInt(document.getElementById(cat.id).value) || 0;
+            data.push({ label: cat.label, hours: value });
+            totalHours += value;
+        });
+
+        const chartArea = document.getElementById('barChartArea');
+        chartArea.innerHTML = ''; // Clear previous chart
+
+        // Set the maximum width based on the highest value or a comfortable cap
+        const maxDataValue = Math.max(...data.map(item => item.hours));
+        const maxHoursForScale = Math.max(maxDataValue, 80); // Ensure the scale is reasonable, max 80
+
+        // 2. Generate HTML for Chart Bars (with initial 0% width)
+        data.forEach(item => {
+            const barHTML = `
+                <div class="chart-bar-container">
+                    <div class="chart-label">${item.label}</div>
+                    <div class="chart-bar" data-hours="${item.hours}">
+                        ${item.hours}h
+                    </div>
+                </div>
+            `;
+            chartArea.innerHTML += barHTML;
+        });
+        
+        // 3. Trigger Animation (After a slight delay to ensure the DOM updates the 0% width)
+        setTimeout(() => {
+            document.querySelectorAll('.chart-bar').forEach(bar => {
+                const hours = parseInt(bar.dataset.hours);
+                const widthPercentage = (hours / maxHoursForScale) * 100;
+                // Set the final width, triggering the CSS transition
+                bar.style.width = `${Math.max(widthPercentage, 1)}%`; 
+            });
+        }, 50);
+
+        // 4. Update Total Hours Display with Color-Coded Feedback
+        const totalHoursDisplay = document.getElementById('totalHours');
+        totalHoursDisplay.textContent = `Total Estimated Media Time This Week: ${totalHours} hours`;
+
+        // Apply Color Coding based on NATIONAL_AVERAGE_WEEKLY (63 hours)
+        if (totalHours > NATIONAL_AVERAGE_WEEKLY) {
+            totalHoursDisplay.classList.remove('total-hours-efficient');
+            totalHoursDisplay.classList.add('total-hours-warning');
+        } else {
+            totalHoursDisplay.classList.remove('total-hours-warning');
+            totalHoursDisplay.classList.add('total-hours-efficient');
+        }
+    }
+
+    // Initialize the view when the page loads
+    window.onload = function() {
+        openTab('data-detective');
+    };
+</script>
+
+</body>
+</html>
